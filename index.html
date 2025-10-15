@@ -1,0 +1,620 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern To-Do List</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>My Task List</h1>
+            <p>Stay organized, get things done.</p>
+        </header>
+
+        <form id="new-task-form">
+            <input 
+                type="text" 
+                id="new-task-input" 
+                placeholder="What do you have planned?" 
+                autocomplete="off"
+                required>
+            <button type="submit" aria-label="Add new task">Add Task</button>
+        </form>
+
+        <main>
+            <section class="task-list">
+                <h2>Pending Tasks</h2>
+                <div id="pending-tasks-container" class="tasks">
+                    </div>
+            </section>
+
+            <section class="task-list">
+                <h2 id="completed-header">Completed Tasks <span id="toggle-completed"> (Show)</span></h2>
+                <div id="completed-tasks-container" class="tasks collapsed">
+                    </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html> -->/
+
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colorful To-Do List</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- Global Styles & Variables --- */
+        :root {
+            --bg-card: rgba(255, 255, 255, 0.1);
+            --border-card: rgba(255, 255, 255, 0.2);
+            --shadow-card: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            --primary-action: #ff2d75;
+            --primary-action-hover: #ff005c;
+            --edit-color: #01b0f0;
+            --edit-color-hover: #0199d1;
+            --success-color: #25d366;
+            --text-primary: #ffffff;
+            --text-secondary: #e0e0e0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(45deg, #f06, #0cf, #f06, #0cf);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text-primary);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 2rem 1rem;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- Main App Container --- */
+        .app-container {
+            width: 100%;
+            max-width: 700px;
+            padding: 2rem;
+            background: var(--bg-card);
+            border-radius: 16px;
+            box-shadow: var(--shadow-card);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border-card);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        /* --- New Task Form --- */
+        #new-task-form {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 2.5rem;
+        }
+
+        #new-task-input {
+            flex-grow: 1;
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 8px;
+            padding: 0.8rem 1.2rem;
+            font-size: 1rem;
+            color: var(--text-primary);
+            outline: none;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        #new-task-input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        #new-task-input:focus {
+            border-color: var(--primary-action);
+            box-shadow: 0 0 15px rgba(255, 45, 117, 0.5);
+        }
+
+        #new-task-form button {
+            background: var(--primary-action);
+            color: #fff;
+            border: none;
+            padding: 0.8rem 1.8rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        #new-task-form button:hover {
+            background: var(--primary-action-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(255, 45, 117, 0.4);
+        }
+
+        /* --- Task Lists --- */
+        .task-list {
+            margin-bottom: 2rem;
+        }
+
+        .task-list h2 {
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border-card);
+            padding-bottom: 0.75rem;
+        }
+        
+        #completed-header {
+            cursor: pointer;
+            user-select: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        #toggle-completed {
+            font-size: 1rem;
+            font-weight: 300;
+        }
+
+        #completed-tasks-container.collapsed {
+            display: none;
+        }
+        
+        .no-tasks-msg {
+            color: var(--text-secondary);
+            padding: 1.5rem;
+            text-align: center;
+            border-radius: 8px;
+            background: rgba(0,0,0,0.15);
+        }
+
+        .tasks .task {
+            display: flex;
+            align-items: center;
+            background: var(--bg-card);
+            padding: 1.2rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            border: 1px solid var(--border-card);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tasks .task:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-card);
+        }
+
+        .task .content {
+            flex-grow: 1;
+            margin: 0 1rem;
+        }
+
+        .task .content .text {
+            display: block;
+            width: 100%;
+            font-size: 1.1rem;
+            padding: 4px 6px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        
+        .task .content .text[contenteditable="true"] {
+            background-color: rgba(0,0,0,0.2);
+            outline: 2px solid var(--edit-color);
+            cursor: text;
+        }
+
+        .task .content .timestamp {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            opacity: 0.8;
+        }
+
+        .task .actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .task .actions button {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+            font-size: 0.9rem;
+            padding: 0.4rem 1rem;
+            border-radius: 6px;
+            border: none;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .task .actions button:hover {
+            transform: scale(1.05);
+        }
+
+        .task .actions .edit-btn { background-color: var(--edit-color); }
+        .task .actions .edit-btn:hover { background-color: var(--edit-color-hover); }
+
+        .task .actions .delete-btn { background-color: var(--primary-action); }
+        .task .actions .delete-btn:hover { background-color: var(--primary-action-hover); }
+
+        /* --- Task States --- */
+        .task.completed {
+            opacity: 0.6;
+        }
+
+        .task.completed .content .text {
+            text-decoration: line-through;
+            color: var(--text-secondary);
+        }
+
+        .task .checkbox {
+            min-width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .task .checkbox:hover {
+            border-color: var(--success-color);
+        }
+
+        .task.completed .checkbox {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+        }
+
+        .task .checkbox:after {
+            content: '✔';
+            color: white;
+            font-size: 14px;
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.2s ease;
+        }
+
+        .task.completed .checkbox:after {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* --- Responsiveness --- */
+        @media (max-width: 768px) {
+            .app-container {
+                padding: 1.5rem;
+            }
+            header h1 {
+                font-size: 2.2rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 1rem 0.5rem;
+            }
+            .app-container {
+                padding: 1rem;
+            }
+            #new-task-form {
+                flex-direction: column;
+            }
+            .task {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.75rem;
+            }
+            .task .actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>My Awesome Tasks</h1>
+            <p>Your personal productivity powerhouse.</p>
+        </header>
+
+        <form id="new-task-form">
+            <input 
+                type="text" 
+                id="new-task-input" 
+                placeholder="e.g., Finish project report" 
+                autocomplete="off"
+                required>
+            <button type="submit" aria-label="Add new task">Add Task</button>
+        </form>
+
+        <main>
+            <section class="task-list">
+                <h2>Pending</h2>
+                <div id="pending-tasks-container" class="tasks">
+                    <!-- Pending tasks dynamically inserted here -->
+                <!-- </div>
+            </section>
+
+            <section class="task-list">
+                <h2 id="completed-header">Completed <span id="toggle-completed">(Show)</span></h2>
+                <div id="completed-tasks-container" class="tasks collapsed">
+                    <!-- Completed tasks dynamically inserted here -->
+                <!-- </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const newTaskForm = document.getElementById('new-task-form');
+            const newTaskInput = document.getElementById('new-task-input');
+            const pendingTasksContainer = document.getElementById('pending-tasks-container');
+            const completedTasksContainer = document.getElementById('completed-tasks-container');
+            const completedHeader = document.getElementById('completed-header');
+            const toggleCompletedSpan = document.getElementById('toggle-completed');
+
+            let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+            const saveTasks = () => {
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+            };
+
+            const renderTasks = () => {
+                pendingTasksContainer.innerHTML = '';
+                completedTasksContainer.innerHTML = '';
+
+                let pendingCount = 0;
+                let completedCount = 0;
+
+                tasks.forEach(task => {
+                    const taskElement = document.createElement('div');
+                    taskElement.classList.add('task');
+                    taskElement.dataset.id = task.id;
+
+                    const checkbox = document.createElement('div');
+                    checkbox.classList.add('checkbox');
+                    checkbox.addEventListener('click', () => toggleTaskComplete(task.id));
+                    
+                    const content = document.createElement('div');
+                    content.classList.add('content');
+
+                    const text = document.createElement('span');
+                    text.classList.add('text');
+                    text.textContent = task.text;
+
+                    const timestamp = document.createElement('div');
+                    timestamp.classList.add('timestamp');
+                    timestamp.textContent = `Added: ${new Date(task.createdAt).toLocaleString()}`;
+                    
+                    content.appendChild(text);
+                    content.appendChild(timestamp);
+
+                    const actions = document.createElement('div');
+                    actions.classList.add('actions');
+
+                    const editButton = document.createElement('button');
+                    editButton.classList.add('edit-btn');
+                    editButton.textContent = 'Edit';
+                    editButton.addEventListener('click', () => enableEditing(text, task.id));
+
+                    const deleteButton = document.createElement('button');
+                    deleteButton.classList.add('delete-btn');
+                    deleteButton.textContent = 'Delete';
+                    deleteButton.addEventListener('click', () => deleteTask(task.id));
+
+                    actions.appendChild(editButton);
+                    actions.appendChild(deleteButton);
+                    
+                    taskElement.appendChild(checkbox);
+                    taskElement.appendChild(content);
+                    taskElement.appendChild(actions);
+
+                    if (task.completed) {
+                        taskElement.classList.add('completed');
+                        completedTasksContainer.appendChild(taskElement);
+                        completedCount++;
+                    } else {
+                        pendingTasksContainer.appendChild(taskElement);
+                        pendingCount++;
+                    }
+                });
+                
+                if (pendingCount === 0) {
+                     pendingTasksContainer.innerHTML = '<p class="no-tasks-msg">You have no pending tasks. Add one!</p>';
+                }
+
+                if (completedCount > 0) {
+                    completedHeader.style.display = 'flex';
+                } else {
+                    completedHeader.style.display = 'none';
+                }
+            };
+
+            const addTask = (text) => {
+                if (!text) return;
+
+                const newTask = {
+                    id: Date.now(),
+                    text: text,
+                    completed: false,
+                    createdAt: new Date().toISOString()
+                };
+                tasks.unshift(newTask);
+                saveTasks();
+                renderTasks();
+            };
+            
+            const deleteTask = (id) => {
+                tasks = tasks.filter(task => task.id !== id);
+                saveTasks();
+                renderTasks();
+            };
+
+            const toggleTaskComplete = (id) => {
+                const task = tasks.find(task => task.id === id);
+                if (task) {
+                    task.completed = !task.completed;
+                    saveTasks();
+                    renderTasks();
+                }
+            };
+            
+            const enableEditing = (textElement, id) => {
+                textElement.setAttribute('contenteditable', 'true');
+                textElement.focus();
+                
+                const selection = window.getSelection();
+                const range = document.createRange();
+                range.selectNodeContents(textElement);
+                selection.removeAllRanges();
+                selection.addRange(range);
+                
+                const originalText = textElement.textContent;
+
+                const saveEdit = () => {
+                    textElement.removeAttribute('contenteditable');
+                    const newText = textElement.textContent.trim();
+                    const task = tasks.find(task => task.id === id);
+
+                    if (task && newText) {
+                        task.text = newText;
+                        saveTasks();
+                    } else {
+                        textElement.textContent = originalText; // Revert if empty
+                    }
+                    
+                    textElement.removeEventListener('blur', saveEdit);
+                };
+
+                textElement.addEventListener('blur', saveEdit);
+                textElement.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        textElement.blur();
+                    } else if (e.key === 'Escape') {
+                        textElement.textContent = originalText;
+                        textElement.blur();
+                    }
+                });
+            };
+
+            newTaskForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                addTask(newTaskInput.value.trim());
+                newTaskInput.value = '';
+            });
+
+            completedHeader.addEventListener('click', () => {
+                const isCollapsed = completedTasksContainer.classList.toggle('collapsed');
+                toggleCompletedSpan.textContent = isCollapsed ? '(Show)' : '(Hide)';
+            });
+
+            renderTasks();
+        });
+    </script>
+</body>
+</html>
+ --> 
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colorful To-Do List</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>My Awesome Tasks</h1>
+            <p>Your personal productivity powerhouse.</p>
+        </header>
+
+        <form id="new-task-form">
+            <input 
+                type="text" 
+                id="new-task-input" 
+                placeholder="e.g., Finish project report" 
+                autocomplete="off"
+                required>
+            <button type="submit" aria-label="Add new task">Add Task</button>
+        </form>
+
+        <main>
+            <section class="task-list">
+                <h2>Pending</h2>
+                <div id="pending-tasks-container" class="tasks">
+                    </div>
+            </section>
+
+            <section class="task-list">
+                <h2 id="completed-header">Completed <span id="toggle-completed">(Show)</span></h2>
+                <div id="completed-tasks-container" class="tasks collapsed">
+                    </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
